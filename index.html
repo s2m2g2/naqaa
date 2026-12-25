@@ -94,8 +94,8 @@ i,em{font-style:normal}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const T={
-ar:{demo:"بيانات تجريبية (محاكاة) وليست قياسات حقيقية",wqi:"مؤشر جودة المياه WQI (الأقل أفضل)",home:"الرئيسية",map:"الخريطة",hist:"السجل",alerts:"التنبيهات",limits:"الحدود المعتمدة",note:"حدود pH وTDS والعكارة للشرب حسب ما ورد في دراسات تعتمد المواصفة العراقية IQS 417. حد EC افتراض للمشروع. يجب التحقق من نص المواصفة قبل التسليم.",install:"تثبيت",none:"لا توجد تنبيهات",over:"تجاوز الحد",updated:"آخر تحديث",q:["ممتازة","جيدة","رديئة","رديئة جداً","غير صالحة"],safe:"الحد"},
-en:{demo:"Simulated demo data, not real measurements",wqi:"Water Quality Index (lower is better)",home:"Home",map:"Map",hist:"History",alerts:"Alerts",limits:"Applied limits",note:"pH, TDS and turbidity drinking limits as reported by studies using Iraqi standard IQS 417. The EC limit is a project assumption. Verify against the standard before submission.",install:"Install",none:"No alerts",over:"Limit exceeded",updated:"Last update",q:["Excellent","Good","Poor","Very poor","Unsuitable"],safe:"Limit"}};
+ar:{live:"قراءات من قاعدة البيانات",lost:"انقطع الاتصال، تظهر آخر قراءات",wait:"متصل بقاعدة البيانات. بانتظار الجهاز، والقراءات الظاهرة محاكاة",demo:"بيانات تجريبية (محاكاة) وليست قياسات حقيقية",wqi:"مؤشر جودة المياه WQI (الأقل أفضل)",home:"الرئيسية",map:"الخريطة",hist:"السجل",alerts:"التنبيهات",limits:"الحدود المعتمدة",note:"حدود pH وTDS والعكارة للشرب حسب ما ورد في دراسات تعتمد المواصفة العراقية IQS 417. حد EC افتراض للمشروع. يجب التحقق من نص المواصفة قبل التسليم.",install:"تثبيت",none:"لا توجد تنبيهات",over:"تجاوز الحد",updated:"آخر تحديث",q:["ممتازة","جيدة","رديئة","رديئة جداً","غير صالحة"],safe:"الحد"},
+en:{live:"Readings from the database",lost:"Connection lost, showing last readings",wait:"Database connected. Waiting for the device; values shown are simulated",demo:"Simulated demo data, not real measurements",wqi:"Water Quality Index (lower is better)",home:"Home",map:"Map",hist:"History",alerts:"Alerts",limits:"Applied limits",note:"pH, TDS and turbidity drinking limits as reported by studies using Iraqi standard IQS 417. The EC limit is a project assumption. Verify against the standard before submission.",install:"Install",none:"No alerts",over:"Limit exceeded",updated:"Last update",q:["Excellent","Good","Poor","Very poor","Unsuitable"],safe:"Limit"}};
 const P={
  tds:{ar:"الملوحة TDS",en:"Salinity TDS",u:"mg/L",max:1000,w:4,d:0},
  ec:{ar:"التوصيلية EC",en:"Conductivity EC",u:"µS/cm",max:2000,w:2,d:0},
@@ -116,7 +116,20 @@ function wqi(r){let s=0,w=0;for(const k in P){const p=P[k];if(!p.w)continue;
  const q=k==="ph"?Math.abs(r.ph-7)/(r.ph>=7?1.5:0.5)*100:r[k]/p.max*100;s+=q*p.w;w+=p.w}return Math.round(s/w)}
 const grade=v=>v<50?0:v<=100?1:v<=200?2:v<=300?3:4;
 
-/* Data source: replace read() with Supabase rows when hardware is ready */
+/* Supabase: publishable key is public by design; RLS allows read only */
+const SB_URL="https://iyizzolwgidtmzwltued.supabase.co",SB_KEY="sb_publishable_t8QL3Ajkmwy7Qgwe5Gc-GQ_Y1z2KtFw";
+let online=false;
+async function sync(){
+ try{for(const st of S){
+   const res=await fetch(`${SB_URL}/rest/v1/readings?station_id=eq.${st.id}&order=created_at.desc&limit=60`,{headers:{apikey:SB_KEY}});
+   if(!res.ok)throw 0;const rows=(await res.json()).reverse();online=true;if(!rows.length)continue;
+   if(!st.db){st.db=true;st.seen=0;alerts=alerts.filter(a=>a.id!==st.id)}
+   const fresh=rows.at(-1).id;if(fresh===st.seen)continue;
+   const first=!st.seen;st.h=[];st.n={};
+   rows.forEach(x=>push(st,{...x,time:new Date(x.created_at)},first||x.id>st.seen));st.seen=fresh}
+ }catch(e){online=false}
+ render()}
+/* stations with no device readings yet are simulated */
 function read(st,time){const last=st.h.at(-1)||st.base,r={time};
  for(const k in P){const b=st.base[k];r[k]=Math.max(0,last[k]+(b-last[k])*.2+(Math.random()-.5)*b*(k==="ph"?.01:.08))}return r}
 function push(st,r,log){st.h.push(r);if(st.h.length>60)st.h.shift();
@@ -124,7 +137,7 @@ function push(st,r,log){st.h.push(r);if(st.h.length>60)st.h.shift();
    if(log&&st.n[k]===CONFIRM){alerts.unshift({id:st.id,k,v:r[k],time:r.time});alerts.length=Math.min(alerts.length,50)}}
   else st.n[k]=0}}
 S.forEach(st=>{st.h=[];st.n={};for(let i=59;i>=0;i--)push(st,read(st,new Date(Date.now()-i*10000)),i<20)});
-function tick(){S.forEach(st=>push(st,read(st,new Date()),true));render()}
+function tick(){S.forEach(st=>{if(!st.db)push(st,read(st,new Date()),true)});sync()}
 
 const fmt=(k,v)=>v.toFixed(P[k].d);
 const clock=d=>d.toLocaleTimeString(lang==="ar"?"ar-IQ":"en-GB");
@@ -136,6 +149,7 @@ function render(){
  $$(".chips:not(#params)").forEach(c=>c.innerHTML=S.map(s=>`<button data-s="${s.id}" class="${s.id===cur?"on":""}">${s[lang]}</button>`).join(""));
  $("#params").innerHTML=Object.keys(P).map(k=>`<button data-p="${k}" class="${k===param?"on":""}">${P[k][lang]}</button>`).join("");
  const st=S.find(s=>s.id===cur),r=st.h.at(-1),q=wqi(r);
+ $(".demo").textContent=st.db?(online?t.live:t.lost):(online?t.wait:t.demo);
  $("#wqi").textContent=q;$("#wqi").className=cls(grade(q));$("#wqiText").textContent=t.q[grade(q)];$("#wqiText").className=cls(grade(q));
  $("#time").textContent=t.updated+": "+clock(r.time);
  $("#cards").innerHTML=Object.keys(P).map(k=>{const b=over(k,r[k]);return `<div class="card ${b?"bad-b":""}"><div class="mute">${P[k][lang]}</div><b class="${b?"bad":""}">${fmt(k,r[k])}</b><div class="mute"><bdi dir="ltr">${P[k].u}</bdi>${b?" • "+t.over:""}</div></div>`}).join("");
@@ -166,7 +180,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 let prompt_;addEventListener("beforeinstallprompt",e=>{e.preventDefault();prompt_=e;$("#install").hidden=false});
 $("#install").onclick=async()=>{if(!prompt_)return;await prompt_.prompt();prompt_=null;$("#install").hidden=true};
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
-render();setInterval(tick,10000);
+render();sync();setInterval(tick,10000);
 </script>
 </body>
 </html>
