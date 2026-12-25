@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0b3d4f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>نقاء | Naqaa</title>
+<script>if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.documentElement.classList.add("app-mode")</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -13,15 +14,17 @@
 <style>
 :root{--bg:#f1f6f7;--card:#fff;--ink:#10242c;--mute:#607880;--main:#0b3d4f;--acc:#12a5a0;--ok:#1d8f55;--warn:#b97400;--bad:#c9352b;--line:#dfe9eb}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.app-mode,html.app-mode body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-.app{display:grid;height:100dvh;grid-template-rows:auto 1fr auto;grid-template-areas:"head" "main" "nav"}
-header{grid-area:head;background:var(--main);color:#fff;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.app{display:grid;min-height:100dvh;grid-template-rows:auto 1fr auto;grid-template-areas:"head" "main" "nav"}
+header{position:sticky;top:0;z-index:1000;grid-area:head;background:var(--main);color:#fff;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
 .brand{flex:1}.brand b{font-size:22px}.brand small{display:block;opacity:.7;font-size:11px;letter-spacing:2px}
 header button{border:1px solid #ffffff55;border-radius:10px;min-height:40px;min-width:44px;padding:0 10px}
-main{grid-area:main;overflow-y:auto;overscroll-behavior:contain;padding:14px}
-nav{grid-area:nav;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+main{grid-area:main;min-width:0;padding:14px}
+.app-mode .app{height:100dvh;min-height:0}
+.app-mode main{overflow-y:auto;overscroll-behavior:contain}
+nav{position:sticky;bottom:0;z-index:1000;grid-area:nav;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;padding:8px 4px;font-size:12px;color:var(--mute);min-height:56px}
 svg.ic{width:24px;height:24px;display:block;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav svg.ic{flex:none}
@@ -53,6 +56,7 @@ td,th{padding:6px;border-bottom:1px solid var(--line);text-align:start}
  .grid{grid-template-columns:repeat(5,1fr)}
 }
 i,em{font-style:normal}
+@media(min-width:800px){nav{position:static}}
 </style>
 </head>
 <body>
@@ -154,7 +158,7 @@ function initMap(){
   S.forEach(s=>markers[s.id]=L.circleMarker(s.pos,{radius:13,color:"#fff",weight:3,fillOpacity:1}).addTo(map).bindPopup(""));render()}
  setTimeout(()=>map.invalidateSize(),50)}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
- if(b.dataset.v){$$("nav button").forEach(n=>n.classList.toggle("on",n===b));$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));$("main").scrollTop=0;if(b.dataset.v==="map")initMap();render()}
+ if(b.dataset.v){$$("nav button").forEach(n=>n.classList.toggle("on",n===b));$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));$("main").scrollTop=0;scrollTo(0,0);if(b.dataset.v==="map")initMap();render()}
  if(b.dataset.s){cur=b.dataset.s;render()}
  if(b.dataset.p){param=b.dataset.p;render()}
  if(b.id==="refresh")tick();
