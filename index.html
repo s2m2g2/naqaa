@@ -23,7 +23,9 @@ header button{border:1px solid #ffffff55;border-radius:10px;min-height:40px;min-
 main{grid-area:main;overflow-y:auto;overscroll-behavior:contain;padding:14px}
 nav{grid-area:nav;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;padding:8px 4px;font-size:12px;color:var(--mute);min-height:56px}
-nav button span{display:block;font-size:20px}
+svg.ic{width:24px;height:24px;display:block;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav svg.ic{flex:none}
+@media(min-width:800px){nav svg.ic{margin:0}}
 nav button.on{color:var(--acc);font-weight:700}
 .view{display:none;max-width:1100px;margin:auto}.view.on{display:block}
 .demo{background:#fff4d6;color:#7a5200;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px}
@@ -58,7 +60,7 @@ i,em{font-style:normal}
 <header>
  <div class="brand"><b>نقاء</b><small>NAQAA</small></div>
  <button id="install" hidden></button>
- <button id="refresh" aria-label="refresh">⟳</button>
+ <button id="refresh" aria-label="refresh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/></svg></button>
  <button id="lang"></button>
 </header>
 <main>
@@ -79,10 +81,10 @@ i,em{font-style:normal}
  </section>
 </main>
 <nav>
- <button data-v="home" class="on"><span>💧</span><i data-t="home"></i></button>
- <button data-v="map"><span>🗺️</span><i data-t="map"></i></button>
- <button data-v="hist"><span>📈</span><i data-t="hist"></i></button>
- <button data-v="alerts"><span>🔔</span><i data-t="alerts"></i> <em class="badge" id="count" hidden></em></button>
+ <button data-v="home" class="on"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/></svg><i data-t="home"></i></button>
+ <button data-v="map"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><i data-t="map"></i></button>
+ <button data-v="hist"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 15l4-5 3 3 5-7"/></svg><i data-t="hist"></i></button>
+ <button data-v="alerts"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 8 2 8H4s2-2 2-8M10 20a2 2 0 0 0 4 0"/></svg><i data-t="alerts"></i> <em class="badge" id="count" hidden></em></button>
 </nav>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
